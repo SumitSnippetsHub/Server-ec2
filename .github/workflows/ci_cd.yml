@@ -1,0 +1,15 @@
+name: Deploy to staging
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  redeploy_everything:
+    runs-on: ubuntu-latest
+    name: Deploying everything to the staging cluster
+    steps:
+      - run: |
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" &> ~/ssh_key
+          ssh -i ~/ssh_key ubuntu@98.82.138.60
+          cd Server-ec2 && git pull
+          pnpm install
