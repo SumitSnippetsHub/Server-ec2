@@ -1,5 +1,5 @@
 
-import { client } from "@repo/db/client";
+import { client } from "@repo/db";
 
 export default async function Home() {
   try {
