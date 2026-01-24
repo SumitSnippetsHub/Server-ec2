@@ -1,11 +1,17 @@
-import "dotenv/config";
-import dotenv from "dotenv";
 import path from "path";
+import { fileURLToPath } from "url";
+import dotenv from "dotenv";
 import { WebSocketServer } from "ws";
-import { client } from "@repo/db/client";
+import { client } from "@repo/db";
+
+// ESM replacement for __dirname
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 // Load env from repo root so Prisma gets DATABASE_URL
-dotenv.config({ path: path.resolve(__dirname, "../../../.env") });
+dotenv.config({
+  path: path.resolve(__dirname, "../../../.env"),
+});
 
 async function main() {
   try {
@@ -26,6 +32,7 @@ async function main() {
           password: Math.random().toString(),
         },
       });
+
       socket.send("Hi there you are connected to the server");
     } catch (err) {
       console.error("Signup over WS failed:", err);
