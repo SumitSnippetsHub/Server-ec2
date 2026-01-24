@@ -10,21 +10,29 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
       - name: Setup SSH key
         run: |
           mkdir -p ~/.ssh
           echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/for-test.pem
           chmod 400 ~/.ssh/for-test.pem
-          ssh-keyscan -H ${{ secrets.EC2_HOST }} >> ~/.ssh/known_hosts
+          ssh-keyscan -H ${{ secrets.EC2_HOST }} > ~/.ssh/known_hosts
 
-      - name: SSH into EC2 and deploy
+      - name: Deploy
         run: |
           ssh -i ~/.ssh/for-test.pem \
           ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} << 'EOF'
-            cd Server-ec2
+            cd ~/Server-ec2
             git pull origin main
-            pm2 restart all
+            pnpm install
+            pnpm run build
+            pm2 stop all || true
+            pm2 delete all || true
+
+            pm2 start dist/index.js --name http-server --cwd ~/Server-ec2/apps/http-server
+            pm2 start dist/index.js --name ws-server   --cwd ~/Server-ec2/apps/ws-server
+            pm2 start npm --name web --cwd ~/Server-ec2/apps/web -- run start
+
+            pm2 save
           EOF
