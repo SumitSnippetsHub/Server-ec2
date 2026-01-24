@@ -16,7 +16,7 @@ jobs:
       - name: Setup SSH key
         run: |
           mkdir -p ~/.ssh
-          echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/for-test.pem
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/for-test.pem
           chmod 400 ~/.ssh/for-test.pem
           ssh-keyscan -H ${{ secrets.EC2_HOST }} >> ~/.ssh/known_hosts
 
