@@ -7,7 +7,7 @@ export default async function Home() {
 
     return (
       <div>
-        First name haha demo:
+        First name haha demo user:
         {user?.username}
         password:
         {user?.password}
