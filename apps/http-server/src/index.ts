@@ -1,7 +1,7 @@
 import "dotenv/config";
 import path from "path";
 import express from "express";
-import { client } from "@repo/db/client";
+import { client } from "@repo/db";
 import dotenv from "dotenv";
 
 // Load root .env so Prisma can read DATABASE_URL at runtime
